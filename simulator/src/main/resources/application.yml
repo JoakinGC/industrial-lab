@@ -1,0 +1,43 @@
+server:
+  # There is no authentication: do not listen on other interfaces unless the network is trusted.
+  address: 127.0.0.1
+  port: 8091
+
+spring:
+  application:
+    name: simulator
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  lifecycle:
+    timeout-per-shutdown-phase: 5s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+simulator:
+  seed: 42
+  tick: 200ms
+  stream-interval: 1s
+  # Names by which a browser may call the API. Anything else is refused, so that another web site
+  # cannot reach it through a name of its own that resolves to this machine.
+  allowed-hosts: ["127.0.0.1", "localhost", "[::1]"]
+  data-dir: data
+  max-recording-duration: 1h
+  opcua:
+    bind-address: 127.0.0.1
+    port: 4840
+    advertised-host: 127.0.0.1
+  modbus:
+    bind-address: 127.0.0.1
+    port: 5020
+
+logging:
+  level:
+    org.eclipse.milo: warn

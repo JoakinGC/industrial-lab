@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.1</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>dev.industriallab</groupId>
+  <artifactId>industrial-lab</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>industrial-lab</name>
+
+  <modules>
+    <module>simulator</module>
+    <module>gateway</module>
+    <module>alarms</module>
+  </modules>
+
+  <properties>
+    <java.version>21</java.version>
+    <milo.version>1.2.1</milo.version>
+    <modbus.version>2.2.0</modbus.version>
+    <hivemq-client.version>1.4.2</hivemq-client.version>
+    <hivemq-broker.version>2026.6</hivemq-broker.version>
+    <!-- Milo, digitalpetri modbus and the HiveMQ MQTT client are built against Netty 4.1; Spring Boot would raise it to 4.2.
+         The HTTP side runs on Tomcat, so nothing else needs the newer line. -->
+    <netty.version>4.1.142.Final</netty.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.eclipse.milo</groupId>
+        <artifactId>milo-sdk-server</artifactId>
+        <version>${milo.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.milo</groupId>
+        <artifactId>milo-sdk-client</artifactId>
+        <version>${milo.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.digitalpetri.modbus</groupId>
+        <artifactId>modbus-tcp</artifactId>
+        <version>${modbus.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.hivemq</groupId>
+        <artifactId>hivemq-mqtt-client</artifactId>
+        <version>${hivemq-client.version}</version>
+      </dependency>
+      <!-- MQTT broker for tests only. -->
+      <dependency>
+        <groupId>com.hivemq</groupId>
+        <artifactId>hivemq-community-edition-embedded</artifactId>
+        <version>${hivemq-broker.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <configuration>
+            <argLine>-Xmx384m</argLine>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-failsafe-plugin</artifactId>
+          <configuration>
+            <argLine>-Xmx512m</argLine>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+</project>

@@ -1,0 +1,465 @@
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+main,
+footer {
+  max-width: 100rem;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+.empty {
+  padding: var(--space-6) 0;
+}
+
+/* Stays in view: with old data on screen this must not be scrolled away. */
+.banner {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-bottom: var(--space-4);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24rem;
+  grid-template-areas:
+    'live side'
+    'extra side';
+  grid-template-rows: auto 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.area-live,
+.area-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.area-live {
+  grid-area: live;
+}
+
+.area-side {
+  grid-area: side;
+}
+
+.area-extra {
+  grid-area: extra;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (max-width: 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'live'
+      'side'
+      'extra';
+    grid-template-rows: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  main,
+  footer {
+    padding: var(--space-3) var(--space-2);
+  }
+
+  .panel-body {
+    padding: var(--space-3);
+  }
+}
+
+/* Old data: drained of contrast, on top of the words that say so. */
+.stale .panel-body {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* ---- synoptic ---- */
+.synoptic {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 40rem;
+}
+
+.synoptic text {
+  fill: var(--ink);
+}
+
+.pipe {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+.arrow {
+  fill: var(--ink);
+}
+
+.tank-back {
+  fill: var(--surface-sunken);
+}
+
+.tank-wall {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.liquid {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transition: transform 0.9s linear;
+}
+
+.liquid:not([fill]) {
+  fill: var(--liquid);
+}
+
+.hatch-line {
+  stroke: var(--alarm);
+  stroke-width: 2;
+  opacity: 0.45;
+}
+
+.mark {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.actual-line {
+  stroke: var(--warn);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 4;
+}
+
+.pump {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.pump-on {
+  fill: var(--ink);
+}
+
+.pump-fault {
+  stroke: var(--alarm);
+  stroke-width: 5;
+  stroke-dasharray: 8 4;
+}
+
+.impeller path {
+  fill: var(--line-strong);
+}
+
+.pump-on + .impeller path {
+  fill: var(--ink-inverse);
+}
+
+.spinning {
+  animation: spin 1.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.readout {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.readout-warn {
+  fill: var(--warn-bg);
+  stroke: var(--warn);
+  stroke-width: 2;
+  stroke-dasharray: 6 3;
+}
+
+.readout-bad {
+  fill: var(--alarm-bg);
+  stroke: var(--alarm);
+  stroke-width: 2;
+}
+
+.synoptic .t-label,
+.synoptic .t-mark {
+  fill: var(--ink-muted);
+  font-size: 13px;
+}
+
+.synoptic .t-mark {
+  font-size: 12px;
+}
+
+.synoptic .t-big {
+  font-size: 40px;
+  font-weight: 650;
+}
+
+.synoptic .t-value {
+  font-size: 24px;
+  font-weight: 650;
+}
+
+.synoptic .t-value-small {
+  fill: var(--ink);
+  font-weight: 650;
+}
+
+.synoptic .t-unit {
+  font-size: 14px;
+  font-weight: 400;
+  fill: var(--ink-muted);
+}
+
+.synoptic .t-state {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.t-real {
+  color: var(--warn);
+  font-weight: 650;
+  font-size: 13px;
+}
+
+.synoptic .t-real {
+  fill: var(--warn);
+  font-weight: 650;
+  font-size: 13px;
+}
+
+.t-bad {
+  color: var(--alarm);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.synoptic .t-bad {
+  fill: var(--alarm);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* ---- trends ---- */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.key {
+  display: inline-block;
+  width: 1.5rem;
+  height: 0.75rem;
+}
+
+.key-seen {
+  height: 0;
+  border-top: 2px solid var(--ink);
+}
+
+.key-real {
+  height: 0;
+  border-top: 2px dashed var(--warn);
+}
+
+.key-diff {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn);
+}
+
+.key-bad {
+  background: repeating-linear-gradient(45deg, var(--alarm) 0 2px, var(--alarm-bg) 2px 5px);
+}
+
+.charts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.chart {
+  margin: 0;
+}
+
+.chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.chart-now {
+  margin-left: auto;
+  font-size: 0.875rem;
+}
+
+.chart svg {
+  display: block;
+}
+
+.chart text {
+  fill: var(--ink-muted);
+  font-size: 11px;
+}
+
+.grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.line-seen {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.line-real {
+  fill: none;
+  stroke: var(--warn);
+  stroke-width: 2;
+  stroke-dasharray: 5 3;
+}
+
+.dot-seen {
+  fill: var(--ink);
+}
+
+.dot-real {
+  fill: var(--warn);
+}
+
+.diff-band {
+  fill: var(--warn);
+  opacity: 0.22;
+}
+
+.cursor {
+  stroke: var(--focus);
+  stroke-width: 1;
+}
+
+.axis-x {
+  display: flex;
+  justify-content: space-between;
+}
+
+.table-scroll {
+  max-height: 16rem;
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+th,
+td {
+  text-align: right;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+/* ---- side column ---- */
+.active-fault,
+.command {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fault-type {
+  display: flex;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.fault-type > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.fault-type > span:first-child {
+  width: 1ch;
+  font-family: var(--mono);
+  font-weight: 700;
+}
+
+.fault-form {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--surface-sunken);
+  border-left: 3px solid var(--line-strong);
+}
+
+.speed {
+  width: auto;
+}
+
+.recordings {
+  max-height: 18rem;
+  overflow-y: auto;
+}
+
+progress {
+  width: 100%;
+  accent-color: var(--ink);
+}
+
+/* Text drawn over the liquid keeps an outline of the surface colour. */
+.synoptic [data-testid='tank'] text {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}

@@ -1,0 +1,119 @@
+# The whole laboratory: broker, plant simulator, gateway and alarms.
+#
+#   docker compose up --build        # or scripts/demo.sh
+#   docker compose down              # stop, keeping the data
+#   docker compose down --volumes    # stop and delete the data
+#
+# Everything is published on 127.0.0.1 only: there are no users nor passwords. Optional settings and
+# credentials go in .env; see .env.example.
+name: industrial-lab
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+x-hardening: &hardening
+  logging: *logging
+  restart: on-failure:5
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  broker:
+    <<: *hardening
+    image: eclipse-mosquitto:2.0.23@sha256:6a332cc7a8dbe011cbc076180cbb76b37c6f0f55809682ea08e7980ef0112ad9
+    user: "1883:1883"
+    command: ["mosquitto", "-c", "/mosquitto/config/industrial-lab.conf"]
+    ports:
+      - "127.0.0.1:${MQTT_PORT:-1884}:1883"
+    volumes:
+      - ./docker/mosquitto.conf:/mosquitto/config/industrial-lab.conf:ro
+      - broker-data:/mosquitto/data
+    # The image declares a volume for its log, which goes to the console here. Without this, each
+    # "down" would leave behind an empty volume with a random name.
+    tmpfs:
+      - /mosquitto/log
+    mem_limit: 64m
+    memswap_limit: 64m
+    healthcheck:
+      test: ["CMD", "mosquitto_sub", "-h", "127.0.0.1", "-t", "$$SYS/broker/uptime", "-C", "1", "-W", "3"]
+      interval: 5s
+      timeout: 4s
+      start_period: 20s
+      start_interval: 1s
+
+  simulator:
+    <<: *hardening
+    image: industrial-lab/simulator:0.1.0
+    build: { context: ., dockerfile: simulator/Dockerfile }
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SIMULATOR_OPCUA_BINDADDRESS: 0.0.0.0
+      # The same port inside and outside, so that the announced address is right for the host.
+      SIMULATOR_OPCUA_PORT: "${OPCUA_PORT:-4840}"
+      # What OPC UA clients are told to connect to. 127.0.0.1 suits a client on this machine; the
+      # gateway and the alarms use the address they are given whatever is announced.
+      SIMULATOR_OPCUA_ADVERTISEDHOST: "${SIMULATOR_OPCUA_ADVERTISED_HOST:-127.0.0.1}"
+      SIMULATOR_MODBUS_BINDADDRESS: 0.0.0.0
+      SIMULATOR_ALLOWEDHOSTS: "${SIMULATOR_ALLOWED_HOSTS:-127.0.0.1,localhost,[::1]}"
+    ports:
+      - "127.0.0.1:${SIMULATOR_HTTP_PORT:-8091}:8091"
+      - "127.0.0.1:${OPCUA_PORT:-4840}:${OPCUA_PORT:-4840}"
+      - "127.0.0.1:${MODBUS_PORT:-5020}:5020"
+    volumes:
+      - simulator-data:/app/data
+    mem_limit: 384m
+    memswap_limit: 384m
+
+  gateway:
+    <<: *hardening
+    image: industrial-lab/gateway:0.1.0
+    build: { context: ., dockerfile: gateway/Dockerfile }
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      GATEWAY_OPCUA_ENDPOINT: "opc.tcp://simulator:${OPCUA_PORT:-4840}"
+      # To publish to a broker of your own instead of the one here, see .env.example.
+      GATEWAY_MQTT_HOST: "${GATEWAY_MQTT_HOST:-broker}"
+      GATEWAY_MQTT_PORT: "${GATEWAY_MQTT_PORT:-1883}"
+      GATEWAY_MQTT_TLS_ENABLED: "${GATEWAY_MQTT_TLS_ENABLED:-false}"
+      # Without a value: passed on only if it is set here or in .env.
+      GATEWAY_MQTT_USERNAME:
+      GATEWAY_MQTT_PASSWORD:
+      GATEWAY_ALLOWEDHOSTS: "${GATEWAY_ALLOWED_HOSTS:-127.0.0.1,localhost,[::1]}"
+    ports:
+      - "127.0.0.1:${GATEWAY_HTTP_PORT:-8093}:8093"
+    volumes:
+      - gateway-data:/app/data
+    mem_limit: 384m
+    memswap_limit: 384m
+    depends_on:
+      broker: { condition: service_healthy }
+      simulator: { condition: service_healthy }
+
+  alarms:
+    <<: *hardening
+    image: industrial-lab/alarms:0.1.0
+    build: { context: ., dockerfile: alarms/Dockerfile }
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      ALARMS_OPCUA_ENDPOINT: "opc.tcp://simulator:${OPCUA_PORT:-4840}"
+      ALARMS_ALLOWEDHOSTS: "${ALARMS_ALLOWED_HOSTS:-127.0.0.1,localhost,[::1]}"
+      # Without a value: passed on only if it is set here or in .env.
+      ALARMS_WEBHOOK_URL:
+      ALARMS_WEBHOOK_TOKEN:
+      ALARMS_TELEGRAM_TOKEN:
+      ALARMS_TELEGRAM_CHAT_ID:
+    ports:
+      - "127.0.0.1:${ALARMS_HTTP_PORT:-8092}:8092"
+    volumes:
+      - alarms-data:/app/data
+    mem_limit: 384m
+    memswap_limit: 384m
+    depends_on:
+      simulator: { condition: service_healthy }
+
+volumes:
+  broker-data:
+  simulator-data:
+  gateway-data:
+  alarms-data:

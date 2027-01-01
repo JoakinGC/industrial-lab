@@ -1,0 +1,26 @@
+import type { Alarm } from './types';
+
+export const alarm = (id: number, over: Partial<Alarm> = {}): Alarm => ({
+  id,
+  ruleId: `rule-${id}`,
+  type: 'HIGH',
+  tag: 'PumpStation1.Tank.Level',
+  unit: '%',
+  threshold: 90,
+  priority: 'HIGH',
+  message: `Alarm ${id}`,
+  state: 'ACTIVE_UNACKED',
+  raisedAt: `2026-01-01T10:00:${String(id % 60).padStart(2, '0')}Z`,
+  raisedValue: 91,
+  activatedAt: '2026-01-01T10:00:00Z',
+  occurrences: 1,
+  normalizedAt: null,
+  acknowledgedAt: null,
+  acknowledgedBy: null,
+  acknowledgedComment: null,
+  closedAt: null,
+  notifiedAt: null,
+  escalatedAt: null,
+  live: { value: 92, quality: 'GOOD', condition: 'MET', silencedUntil: null },
+  ...over,
+});

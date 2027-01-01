@@ -1,0 +1,12 @@
+target/
+node_modules/
+dist/
+.env
+*.log
+data/
+.idea/
+.vscode/
+.cache/
+__pycache__/
+test-results/
+playwright-report/

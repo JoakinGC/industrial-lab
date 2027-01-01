@@ -1,0 +1,228 @@
+server:
+  # There is no authentication: do not listen on other interfaces unless the network is trusted.
+  address: 127.0.0.1
+  port: 8092
+
+spring:
+  application:
+    name: alarms
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  lifecycle:
+    timeout-per-shutdown-phase: 5s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+alarms:
+  database: data/alarms.db
+  stream-interval: 1s
+  # Names by which a browser may call the API. Anything else is refused, so that another web site
+  # cannot reach it through a name of its own that resolves to this machine.
+  allowed-hosts: ["127.0.0.1", "localhost", "[::1]"]
+  escalate-after: 10m
+  max-silence: 24h
+  retention: 365d
+  reconnect:
+    min-delay: 1s
+    max-delay: 30s
+  opcua:
+    endpoint: opc.tcp://127.0.0.1:4840
+    namespace-uri: urn:industrial-lab:plant
+    sampling-interval: 500ms
+    publishing-interval: 500ms
+    keep-alive: 5s
+
+  notices:
+    attempts: 10
+    retry:
+      min-delay: 5s
+      max-delay: 5m
+    timeout: 10s
+    # After max-single notices in a window, the rest go together in one summary per window.
+    # Critical ones always go on their own and at once.
+    group:
+      window: 30s
+      max-single: 5
+    log:
+      enabled: true
+      min-priority: LOW
+    # Give these secrets only through the environment.
+    webhook:
+      url: ${ALARMS_WEBHOOK_URL:}
+      token: ${ALARMS_WEBHOOK_TOKEN:}
+      min-priority: LOW
+    telegram:
+      token: ${ALARMS_TELEGRAM_TOKEN:}
+      chat-id: ${ALARMS_TELEGRAM_CHAT_ID:}
+      api-url: https://api.telegram.org
+      min-priority: HIGH
+
+  tags:
+    - { node-id: s=PumpStation1.Tank.Level, unit: "%" }
+    - { node-id: s=PumpStation1.Tank.Temperature, unit: "°C", sampling-interval: 1s }
+    - { node-id: s=PumpStation1.Inflow, unit: m3/h }
+    - { node-id: s=PumpStation1.Outflow, unit: m3/h }
+    - { node-id: s=PumpStation1.Pressure, unit: bar }
+    - { node-id: s=PumpStation1.Pump1.Running }
+    - { node-id: s=PumpStation1.Pump2.Running }
+    - { node-id: s=PumpStation1.Pump1.Command }
+    - { node-id: s=PumpStation1.Pump2.Command }
+    - { node-id: s=PumpStation1.Pump1.Current, unit: A }
+    - { node-id: s=PumpStation1.Pump2.Current, unit: A }
+    - { node-id: s=PumpStation1.AutoMode }
+
+  # In normal operation the level goes from 30 % to 70 %, and the second pump helps from 85 %.
+  rules:
+    - id: no-communication
+      type: NO_COMMUNICATION
+      activation-delay: 10s
+      normalization-delay: 5s
+      priority: CRITICAL
+      message: Sin comunicación con la planta
+
+    - id: tank-level-very-high
+      type: HIGH
+      tag: PumpStation1.Tank.Level
+      threshold: 95
+      hysteresis: 3
+      activation-delay: 2s
+      normalization-delay: 5s
+      priority: CRITICAL
+      message: Nivel del depósito muy alto, riesgo de desbordamiento
+    - id: tank-level-high
+      type: HIGH
+      tag: PumpStation1.Tank.Level
+      threshold: 90
+      hysteresis: 3
+      activation-delay: 5s
+      normalization-delay: 10s
+      priority: HIGH
+      message: Nivel del depósito alto
+    - id: tank-level-low
+      type: LOW
+      tag: PumpStation1.Tank.Level
+      threshold: 20
+      hysteresis: 3
+      activation-delay: 5s
+      normalization-delay: 10s
+      priority: MEDIUM
+      message: Nivel del depósito bajo
+    - id: tank-level-very-low
+      type: LOW
+      tag: PumpStation1.Tank.Level
+      threshold: 10
+      hysteresis: 3
+      activation-delay: 2s
+      normalization-delay: 5s
+      priority: HIGH
+      message: Nivel del depósito muy bajo, las bombas pueden trabajar en seco
+
+    - id: pump1-not-running
+      type: BOOLEAN
+      tag: PumpStation1.Pump1.Running
+      active-when: false
+      only-while: { tag: PumpStation1.Pump1.Command, value: true }
+      activation-delay: 3s
+      normalization-delay: 3s
+      priority: HIGH
+      message: Bomba 1 ordenada pero parada
+    - id: pump2-not-running
+      type: BOOLEAN
+      tag: PumpStation1.Pump2.Running
+      active-when: false
+      only-while: { tag: PumpStation1.Pump2.Command, value: true }
+      activation-delay: 3s
+      normalization-delay: 3s
+      priority: HIGH
+      message: Bomba 2 ordenada pero parada
+    # The current is about double during the first seconds after a pump starts.
+    - id: pump1-current-high
+      type: HIGH
+      tag: PumpStation1.Pump1.Current
+      threshold: 12
+      hysteresis: 1
+      activation-delay: 10s
+      normalization-delay: 5s
+      priority: MEDIUM
+      message: Consumo alto de la bomba 1
+    - id: pump2-current-high
+      type: HIGH
+      tag: PumpStation1.Pump2.Current
+      threshold: 12
+      hysteresis: 1
+      activation-delay: 10s
+      normalization-delay: 5s
+      priority: MEDIUM
+      message: Consumo alto de la bomba 2
+
+    - id: pressure-high
+      type: HIGH
+      tag: PumpStation1.Pressure
+      threshold: 4
+      hysteresis: 0.3
+      activation-delay: 3s
+      normalization-delay: 5s
+      priority: HIGH
+      message: Presión de salida alta
+    - id: inflow-high
+      type: HIGH
+      tag: PumpStation1.Inflow
+      threshold: 100
+      hysteresis: 5
+      activation-delay: 10s
+      normalization-delay: 10s
+      escalate-after: 0s
+      priority: LOW
+      message: Caudal de entrada alto
+    - id: temperature-high
+      type: HIGH
+      tag: PumpStation1.Tank.Temperature
+      threshold: 30
+      hysteresis: 1
+      activation-delay: 30s
+      normalization-delay: 30s
+      escalate-after: 0s
+      priority: LOW
+      message: Temperatura del depósito alta
+
+    # While one of these is active, the rules on the same tag cannot be judged.
+    - id: tank-level-bad
+      type: BAD_QUALITY
+      tag: PumpStation1.Tank.Level
+      activation-delay: 5s
+      normalization-delay: 5s
+      priority: HIGH
+      message: Medida de nivel no fiable
+    - id: pressure-bad
+      type: BAD_QUALITY
+      tag: PumpStation1.Pressure
+      activation-delay: 10s
+      normalization-delay: 5s
+      priority: MEDIUM
+      message: Medida de presión no fiable
+    - id: pump1-status-bad
+      type: BAD_QUALITY
+      tag: PumpStation1.Pump1.Running
+      activation-delay: 10s
+      normalization-delay: 5s
+      priority: MEDIUM
+      message: Estado de la bomba 1 no fiable
+    - id: pump2-status-bad
+      type: BAD_QUALITY
+      tag: PumpStation1.Pump2.Running
+      activation-delay: 10s
+      normalization-delay: 5s
+      priority: MEDIUM
+      message: Estado de la bomba 2 no fiable
+
+logging:
+  level:
+    org.eclipse.milo: warn

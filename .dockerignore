@@ -1,0 +1,19 @@
+# Only what the images are built from: nothing of data/, .env or what tools leave behind.
+*
+!pom.xml
+!simulator/pom.xml
+!gateway/pom.xml
+!alarms/pom.xml
+!simulator/src/main
+!gateway/src/main
+!alarms/src/main
+!simulator/ui
+!gateway/ui
+!alarms/ui
+**/node_modules
+**/dist
+**/e2e-results
+**/test-results
+**/playwright-report
+**/.env*
+**/*.log

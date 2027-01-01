@@ -1,0 +1,43 @@
+/*
+ * Design tokens shared by the industrial-lab panels. Copy the whole src/design folder.
+ * Rule: the interface is neutral; colour is only for states (ok, warn, alarm) and focus.
+ */
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#e9eae7, #111416);
+  --surface: light-dark(#f8f8f6, #191d20);
+  --surface-sunken: light-dark(#eeefec, #14181a);
+  --line: light-dark(#c9ccc7, #30373b);
+  --line-strong: light-dark(#7d847f, #6b767c);
+  --ink: light-dark(#171b1d, #e6e8e6);
+  --ink-muted: light-dark(#4f585c, #9da8ad);
+  --ink-inverse: light-dark(#f8f8f6, #14181a);
+  --liquid: light-dark(#b3bfc4, #46565e);
+
+  --ok: light-dark(#1d6b45, #5cc48f);
+  --warn: light-dark(#8a5300, #f0b13c);
+  --warn-bg: light-dark(#fbeccb, #3a2d12);
+  --alarm: light-dark(#a8201a, #ff7b72);
+  --alarm-bg: light-dark(#f9dedb, #3d1c1a);
+  --focus: light-dark(#0b5fbd, #7ab8ff);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  --radius: 2px;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Liberation Sans', sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

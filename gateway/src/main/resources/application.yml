@@ -1,0 +1,64 @@
+server:
+  # There is no authentication: do not listen on other interfaces unless the network is trusted.
+  address: 127.0.0.1
+  port: 8093
+
+spring:
+  application:
+    name: gateway
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+gateway:
+  site: demo
+  stream-interval: 1s
+  # Names by which a browser may call the API. Anything else is refused, so that another web site
+  # cannot reach it through a name of its own that resolves to this machine.
+  allowed-hosts: ["127.0.0.1", "localhost", "[::1]"]
+  reconnect:
+    min-delay: 1s
+    max-delay: 30s
+  opcua:
+    endpoint: opc.tcp://127.0.0.1:4840
+    namespace-uri: urn:industrial-lab:plant
+    sampling-interval: 500ms
+    publishing-interval: 500ms
+    keep-alive: 5s
+  mqtt:
+    # User, password and TLS are given only through the environment: GATEWAY_MQTT_USERNAME,
+    # GATEWAY_MQTT_PASSWORD, GATEWAY_MQTT_TLS_ENABLED and GATEWAY_MQTT_TLS_CAFILE.
+    host: 127.0.0.1
+    port: 1884
+    client-id: ""
+    qos: 1
+    retain: true
+    keep-alive: 10s
+    tls:
+      enabled: false
+  buffer:
+    directory: data/buffer
+    max-size: 256MB
+  tags:
+    - { node-id: s=PumpStation1.Tank.Level, topic: PumpStation1/Tank/Level, label: Nivel del depósito, unit: "%" }
+    - { node-id: s=PumpStation1.Tank.Temperature, topic: PumpStation1/Tank/Temperature, label: Temperatura del depósito, unit: "°C", sampling-interval: 1s }
+    - { node-id: s=PumpStation1.Inflow, topic: PumpStation1/Inflow, label: Caudal de entrada, unit: m3/h }
+    - { node-id: s=PumpStation1.Outflow, topic: PumpStation1/Outflow, label: Caudal de salida, unit: m3/h }
+    - { node-id: s=PumpStation1.Pressure, topic: PumpStation1/Pressure, label: Presión de salida, unit: bar }
+    - { node-id: s=PumpStation1.Pump1.Running, topic: PumpStation1/Pump1/Running, label: Bomba 1 en marcha }
+    - { node-id: s=PumpStation1.Pump2.Running, topic: PumpStation1/Pump2/Running, label: Bomba 2 en marcha }
+    - { node-id: s=PumpStation1.Pump1.Command, topic: PumpStation1/Pump1/Command, label: Orden a la bomba 1 }
+    - { node-id: s=PumpStation1.Pump2.Command, topic: PumpStation1/Pump2/Command, label: Orden a la bomba 2 }
+    - { node-id: s=PumpStation1.Pump1.Current, topic: PumpStation1/Pump1/Current, label: Intensidad de la bomba 1, unit: A }
+    - { node-id: s=PumpStation1.Pump2.Current, topic: PumpStation1/Pump2/Current, label: Intensidad de la bomba 2, unit: A }
+    - { node-id: s=PumpStation1.AutoMode, topic: PumpStation1/AutoMode, label: Modo automático }
+
+logging:
+  level:
+    org.eclipse.milo: warn
