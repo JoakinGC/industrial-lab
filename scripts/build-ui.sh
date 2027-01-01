@@ -15,8 +15,8 @@ if (($# > 0)); then
   APPS=("$@")
 fi
 
-# Node 22, through nvm if it is there.
-if [[ -s "${NVM_DIR:-$HOME/.nvm}/nvm.sh" ]]; then
+# Node 22: the one in use, or through nvm if it is there.
+if [[ "$(node --version 2>/dev/null)" != v22.* && -s "${NVM_DIR:-$HOME/.nvm}/nvm.sh" ]]; then
   set +u
   # shellcheck disable=SC1091
   . "${NVM_DIR:-$HOME/.nvm}/nvm.sh" --no-use
